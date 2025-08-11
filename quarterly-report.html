@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quarterly Report Slide</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+    }
+    #slide {
+      width: 960px;
+      height: 540px;
+      border: 1px solid #ccc;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+    }
+    button {
+      margin: 10px;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="controls">
+    <button onclick="renderPreview()">Render Preview</button>
+    <button onclick="downloadPDF()">Download PDF</button>
+  </div>
+  <div id="slide"></div>
+
+<script>
+// ======== Slide Master Definition ========
+const slideMaster = {
+  title: "QuarterlyReportSlide",
+  background: { color: "FFFFFF" },
+  objects: [
+    // Main title - spans the entire width
+    { placeholder: { options: { name: "main_title", type: "body", x: 0.2, y: 0.2, w: 9.6, h: 1.0, fontSize: 20, fontFace: "Arial", bold: true, color: "000000", align: "left", valign: "top" } } },
+    
+    // Table border
+    { shape: { options: { type: "rect", x: 0.2, y: 1.3, w: 5.6, h: 3.0, fill: "FFFFFF", lineColor: "000000", lineWidth: 1 } } },
+    
+    // Table header row
+    { shape: { options: { type: "rect", x: 0.2, y: 1.3, w: 5.6, h: 0.5, fill: "FFFFFF", lineColor: "000000", lineWidth: 1 } } },
+    { placeholder: { options: { name: "header_col1", type: "body", x: 0.3, y: 1.35, w: 1.5, h: 0.4, fontSize: 14, fontFace: "Arial", bold: true, color: "000000", align: "left", valign: "middle" } } },
+    { placeholder: { options: { name: "header_col2", type: "body", x: 2.0, y: 1.35, w: 1.5, h: 0.4, fontSize: 14, fontFace: "Arial", bold: true, color: "000000", align: "center", valign: "middle" } } },
+    { placeholder: { options: { name: "header_col3", type: "body", x: 3.7, y: 1.35, w: 2.0, h: 0.4, fontSize: 14, fontFace: "Arial", bold: true, color: "000000", align: "center", valign: "middle" } } },
+    
+    // Column dividers
+    { shape: { options: { type: "line", x: 1.9, y: 1.3, w: 0, h: 3.0, lineColor: "000000", lineWidth: 1 } } },
+    { shape: { options: { type: "line", x: 3.5, y: 1.3, w: 0, h: 3.0, lineColor: "000000", lineWidth: 1 } } },
+    
+    // Table row 1 (Q1) with green background
+    { shape: { options: { type: "rect", x: 0.2, y: 1.8, w: 5.6, h: 0.5, fill: "D6EAB8", lineColor: "000000", lineWidth: 1 } } },
+    { placeholder: { options: { name: "row1_col1", type: "body", x: 0.3, y: 1.85, w: 1.5, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "center", valign: "middle" } } },
+    { placeholder: { options: { name: "row1_col2", type: "body", x: 2.0, y: 1.85, w: 1.4, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "center", valign: "middle" } } },
+    { placeholder: { options: { name: "row1_col3", type: "body", x: 3.7, y: 1.85, w: 2.0, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "center", valign: "middle" } } },
+    
+    // Table row 2 (Q2)
+    { shape: { options: { type: "rect", x: 0.2, y: 2.3, w: 5.6, h: 0.5, fill: "FFFFFF", lineColor: "000000", lineWidth: 1 } } },
+    { placeholder: { options: { name: "row2_col1", type: "body", x: 0.3, y: 2.35, w: 1.5, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "center", valign: "middle" } } },
+    { placeholder: { options: { name: "row2_col2", type: "body", x: 2.0, y: 2.35, w: 1.4, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "center", valign: "middle" } } },
+    { placeholder: { options: { name: "row2_col3", type: "body", x: 3.7, y: 2.35, w: 2.0, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "center", valign: "middle" } } },
+    
+    // Table row 3 (Q3)
+    { shape: { options: { type: "rect", x: 0.2, y: 2.8, w: 5.6, h: 0.5, fill: "FFFFFF", lineColor: "000000", lineWidth: 1 } } },
+    { placeholder: { options: { name: "row3_col1", type: "body", x: 0.3, y: 2.85, w: 1.5, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "center", valign: "middle" } } },
+    { placeholder: { options: { name: "row3_col2", type: "body", x: 2.0, y: 2.85, w: 1.4, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "center", valign: "middle" } } },
+    { placeholder: { options: { name: "row3_col3", type: "body", x: 3.7, y: 2.85, w: 2.0, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "center", valign: "middle" } } },
+    
+    // Table row 4 (Q4)
+    { shape: { options: { type: "rect", x: 0.2, y: 3.3, w: 5.6, h: 0.5, fill: "FFFFFF", lineColor: "000000", lineWidth: 1 } } },
+    { placeholder: { options: { name: "row4_col1", type: "body", x: 0.3, y: 3.35, w: 1.5, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "center", valign: "middle" } } },
+    { placeholder: { options: { name: "row4_col2", type: "body", x: 2.0, y: 3.35, w: 1.4, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "center", valign: "middle" } } },
+    { placeholder: { options: { name: "row4_col3", type: "body", x: 3.7, y: 3.35, w: 2.0, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "center", valign: "middle" } } },
+    
+    // Table row 5 (Total) with gray background
+    { shape: { options: { type: "rect", x: 0.2, y: 3.8, w: 5.6, h: 0.5, fill: "E0E0E0", lineColor: "000000", lineWidth: 1 } } },
+    { placeholder: { options: { name: "row5_col1", type: "body", x: 0.3, y: 3.85, w: 1.5, h: 0.4, fontSize: 14, fontFace: "Arial", bold: true, color: "000000", align: "center", valign: "middle" } } },
+    { placeholder: { options: { name: "row5_col2", type: "body", x: 2.0, y: 3.85, w: 1.4, h: 0.4, fontSize: 14, fontFace: "Arial", bold: true, color: "000000", align: "center", valign: "middle" } } },
+    { placeholder: { options: { name: "row5_col3", type: "body", x: 3.7, y: 3.85, w: 2.0, h: 0.4, fontSize: 14, fontFace: "Arial", bold: true, color: "000000", align: "center", valign: "middle" } } },
+    
+    // Fiscal year note
+    { placeholder: { options: { name: "fiscal_year", type: "body", x: 2.9, y: 3.4, w: 2.5, h: 0.3, fontSize: 10, fontFace: "Arial", color: "000000", align: "center", valign: "middle" } } },
+    
+    // Right side - Annual target box with blue background
+    { shape: { options: { type: "rect", x: 7.0, y: 1.3, w: 2.5, h: 2.5, fill: "6495ED", lineColor: "6495ED", lineWidth: 1 } } },
+    { placeholder: { options: { name: "target_amount", type: "body", x: 7.1, y: 1.6, w: 2.3, h: 0.8, fontSize: 24, fontFace: "Arial", bold: true, color: "FFFFFF", align: "center", valign: "middle" } } },
+    { placeholder: { options: { name: "target_year", type: "body", x: 7.1, y: 2.4, w: 2.3, h: 0.4, fontSize: 16, fontFace: "Arial", color: "FFFFFF", align: "center", valign: "middle" } } },
+    { placeholder: { options: { name: "target_label", type: "body", x: 7.1, y: 2.8, w: 2.3, h: 0.4, fontSize: 14, fontFace: "Arial", color: "FFFFFF", align: "center", valign: "middle" } } },
+    
+    // Bottom section - New projects header with navy background
+    { shape: { options: { type: "rect", x: 0.2, y: 3.8, w: 5.6, h: 0.5, fill: "000080", lineColor: "000080", lineWidth: 1 } } },
+    { placeholder: { options: { name: "projects_header", type: "body", x: 0.3, y: 3.9, w: 5.4, h: 0.4, fontSize: 14, fontFace: "Arial", bold: true, color: "FFFFFF", align: "left", valign: "middle" } } },
+    
+    // Project list
+    { placeholder: { options: { name: "projects_list", type: "body", x: 0.2, y: 4.4, w: 5.6, h: 2.5, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "top" } } },
+    
+    // Bottom right - Distribution boxes
+    // Box 1
+    { shape: { options: { type: "rect", x: 6.0, y: 4.5, w: 1.7, h: 1.0, fill: "E6E6FA", lineColor: "E6E6FA", lineWidth: 1 } } },
+    { placeholder: { options: { name: "box1_amount", type: "body", x: 6.1, y: 4.6, w: 1.5, h: 0.4, fontSize: 16, fontFace: "Arial", bold: true, color: "FF0000", align: "center", valign: "middle" } } },
+    { placeholder: { options: { name: "box1_label", type: "body", x: 6.1, y: 5.0, w: 1.5, h: 0.4, fontSize: 12, fontFace: "Arial", color: "000000", align: "center", valign: "middle" } } },
+    
+    // Box 2
+    { shape: { options: { type: "rect", x: 8.0, y: 4.5, w: 1.7, h: 1.0, fill: "E6E6FA", lineColor: "E6E6FA", lineWidth: 1 } } },
+    { placeholder: { options: { name: "box2_amount", type: "body", x: 8.1, y: 4.6, w: 1.5, h: 0.4, fontSize: 16, fontFace: "Arial", bold: true, color: "FF8C00", align: "center", valign: "middle" } } },
+    { placeholder: { options: { name: "box2_label", type: "body", x: 8.1, y: 5.0, w: 1.5, h: 0.4, fontSize: 12, fontFace: "Arial", color: "000000", align: "center", valign: "middle" } } },
+    
+    // Box 3
+    { shape: { options: { type: "rect", x: 6.0, y: 5.7, w: 1.7, h: 1.0, fill: "E6E6FA", lineColor: "E6E6FA", lineWidth: 1 } } },
+    { placeholder: { options: { name: "box3_amount", type: "body", x: 6.1, y: 5.8, w: 1.5, h: 0.4, fontSize: 16, fontFace: "Arial", bold: true, color: "008000", align: "center", valign: "middle" } } },
+    { placeholder: { options: { name: "box3_label", type: "body", x: 6.1, y: 6.2, w: 1.5, h: 0.4, fontSize: 12, fontFace: "Arial", color: "000000", align: "center", valign: "middle" } } },
+    
+    // Connection lines for boxes
+    { shape: { options: { type: "line", x: 7.5, y: 3.8, w: 0, h: 0.7, lineColor: "CCCCCC", lineWidth: 1 } } },
+    { shape: { options: { type: "line", x: 8.5, y: 3.8, w: 0, h: 0.7, lineColor: "CCCCCC", lineWidth: 1 } } },
+    { shape: { options: { type: "line", x: 7.5, y: 3.8, w: 1.0, h: 0, lineColor: "CCCCCC", lineWidth: 1 } } },
+    { shape: { options: { type: "line", x: 7.0, y: 5.7, w: 0, h: -0.2, lineColor: "CCCCCC", lineWidth: 1 } } },
+    
+    // Footer with logo and page number
+    { placeholder: { options: { name: "company_logo", type: "pic", x: 0.2, y: 7.3, w: 0.8, h: 0.3 } } },
+    { placeholder: { options: { name: "footer_text", type: "body", x: 1.1, y: 7.3, w: 7.9, h: 0.4, fontSize: 10, fontFace: "Arial", color: "666666", align: "left", valign: "bottom" } } },
+    { placeholder: { options: { name: "page_number", type: "body", x: 9.2, y: 7.3, w: 0.5, h: 0.4, fontSize: 10, fontFace: "Arial", color: "666666", align: "right", valign: "bottom" } } }
+  ]
+};
+
+// ======== Placeholder Values ========
+const placeholderValues = {
+  main_title: "We achieved $3.34 M / $3.42 M in Q1 2025 - 98% achievement. Annual projection is $14.1M against $15.8M target - 89% with a gap of $1.7M",
+  
+  // Table headers
+  header_col1: "Quarter",
+  header_col2: "Target",
+  header_col3: "Actual / Projected",
+  
+  // Table rows
+  row1_col1: "Q1",
+  row1_col2: "$ 3.42M",
+  row1_col3: "$ 3.34M",
+  
+  row2_col1: "Q2",
+  row2_col2: "$ 3.78M",
+  row2_col3: "$ 3.54M",
+  
+  row3_col1: "Q3",
+  row3_col2: "$ 4.18M",
+  row3_col3: "$ 3.90M",
+  
+  row4_col1: "Q4",
+  row4_col2: "$ 4.44M",
+  row4_col3: "$ 3.31M",
+  
+  row5_col1: "Total",
+  row5_col2: "$ 15.82M",
+  row5_col3: "14.11M",
+  
+  fiscal_year: "CY25 – Jan –Dec 2025",
+  
+  // Right side box
+  target_amount: "USD $15.8 M",
+  target_year: "2025",
+  target_label: "Annual Target",
+  
+  // Projects section
+  projects_header: "New projects started in Q1",
+  projects_list: "1. US News - QMatrix 2.0\n2. Novartis - UAM Program\n3. Johnson & Johnson - Data & AI POC\n4. Reworld - Budibase Migration\n5. Reworld - Learning Management Portal, RSG\n6. Formedics - Indexing & Tagging",
+  
+  // Distribution boxes
+  box1_amount: "$ 4.3 / 6.7 M",
+  box1_label: "Pharma & LS",
+  
+  box2_amount: "$ 1.8 / 3.4 M",
+  box2_label: "Tech,ESG & Retail",
+  
+  box3_amount: "$ 5.8 / 5.7 M",
+  box3_label: "Logistics & Mfg",
+  
+  // Footer
+  company_logo: "https://via.placeholder.com/100x30?text=Straive",
+  footer_text: "© 2025 Straive. All rights reserved | www.straive.com",
+  page_number: "6"
+};
+
+// ======== Render Function ========
+function renderPreview() {
+  const slideContainer = document.getElementById('slide');
+  slideContainer.innerHTML = '';
+  slideContainer.style.position = 'relative';
+  slideContainer.style.width = '960px';
+  slideContainer.style.height = '540px';
+  slideContainer.style.backgroundColor = `#${slideMaster.background.color}`;
+  slideContainer.style.overflow = 'hidden';
+  
+  // Render all objects from slideMaster
+  slideMaster.objects.forEach(obj => {
+    if (obj.placeholder) {
+      const options = obj.placeholder.options;
+      const value = placeholderValues[options.name] || '';
+      
+      // Convert inches to pixels (assuming 96dpi)
+      const x = options.x * 96;
+      const y = options.y * 96;
+      const width = options.w * 96;
+      const height = options.h * 96;
+      
+      const element = document.createElement('div');
+      element.style.position = 'absolute';
+      element.style.left = `${x}px`;
+      element.style.top = `${y}px`;
+      element.style.width = `${width}px`;
+      element.style.height = `${height}px`;
+      
+      // Handle different placeholder types
+      if (options.type === 'body') {
+        element.style.fontFamily = options.fontFace || 'Arial';
+        element.style.fontSize = `${options.fontSize}px`;
+        element.style.color = `#${options.color}`;
+        element.style.textAlign = options.align || 'left';
+        element.style.fontWeight = options.bold ? 'bold' : 'normal';
+        element.style.display = 'flex';
+        
+        // Handle vertical alignment
+        if (options.valign === 'middle') {
+          element.style.alignItems = 'center';
+        } else if (options.valign === 'bottom') {
+          element.style.alignItems = 'flex-end';
+        } else {
+          element.style.alignItems = 'flex-start';
+        }
+        
+        // Handle rotation if specified
+        if (options.rotate) {
+          element.style.transform = `rotate(${options.rotate}deg)`;
+          element.style.transformOrigin = 'center left';
+        }
+        
+        // Handle newlines in text
+        if (value.includes('\n')) {
+          element.style.whiteSpace = 'pre-line';
+        }
+        
+        element.textContent = value;
+      } else if (options.type === 'pic') {
+        const img = document.createElement('img');
+        img.src = value;
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = 'contain';
+        element.appendChild(img);
+      } else if (options.type === 'html') {
+        element.style.fontFamily = options.fontFace || 'Arial';
+        element.style.fontSize = `${options.fontSize}px`;
+        element.style.color = `#${options.color}`;
+        element.style.textAlign = options.align || 'left';
+        element.style.fontWeight = options.bold ? 'bold' : 'normal';
+        element.innerHTML = value;
+      }
+      
+      slideContainer.appendChild(element);
+    } else if (obj.shape) {
+      const options = obj.shape.options;
+      
+      // Convert inches to pixels (assuming 96dpi)
+      const x = options.x * 96;
+      const y = options.y * 96;
+      const width = options.w * 96;
+      const height = options.h * 96;
+      
+      if (options.type === 'line') {
+        const line = document.createElement('div');
+        line.style.position = 'absolute';
+        line.style.left = `${x}px`;
+        line.style.top = `${y}px`;
+        
+        // Horizontal line
+        if (width > 0 && height === 0) {
+          line.style.width = `${width}px`;
+          line.style.height = '1px';
+          line.style.borderTop = `${options.lineWidth}px solid #${options.lineColor}`;
+        }
+        // Vertical line
+        else if (width === 0 && height > 0) {
+          line.style.width = '1px';
+          line.style.height = `${height}px`;
+          line.style.borderLeft = `${options.lineWidth}px solid #${options.lineColor}`;
+        }
+        
+        slideContainer.appendChild(line);
+      } else if (options.type === 'rect') {
+        const rect = document.createElement('div');
+        rect.style.position = 'absolute';
+        rect.style.left = `${x}px`;
+        rect.style.top = `${y}px`;
+        rect.style.width = `${width}px`;
+        rect.style.height = `${height}px`;
+        
+        if (options.fill) {
+          rect.style.backgroundColor = `#${options.fill}`;
+        }
+        
+        if (options.lineColor) {
+          rect.style.border = `${options.lineWidth}px solid #${options.lineColor}`;
+        }
+        
+        slideContainer.appendChild(rect);
+      }
+    }
+  });
+}
+
+// ======== PDF Download Function ========
+function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+  const slideElement = document.getElementById('slide');
+  
+  html2canvas(slideElement, {
+    scale: 2,
+    useCORS: true,
+    logging: false
+  }).then(canvas => {
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jsPDF({
+      orientation: 'landscape',
+      unit: 'in',
+      format: [10, 5.625] // 960x540 at 96dpi
+    });
+    
+    pdf.addImage(imgData, 'PNG', 0, 0, 10, 5.625);
+    pdf.save('quarterly-report-slide.pdf');
+  });
+}
+
+// Initialize the preview when the page loads
+window.onload = function() {
+  renderPreview();
+};
+</script>
+</body>
+</html>

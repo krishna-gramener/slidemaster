@@ -1,0 +1,115 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Slide Master with PDF Download</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 14px; }
+    #slide {
+      width: 960px;   /* 10in @ 96dpi */
+      height: 540px;  /* 5.625in @ 96dpi */
+      border: 1px solid #999;
+      background: white;
+      position: relative;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+<h3>Slide Master Preview</h3>
+<div id="slide"></div>
+<br>
+<button id="pdfBtn">Download as PDF</button>
+
+<script>
+// ======== Helper functions ========
+const IN2PX = (inches) => Math.round(inches * 96);
+const PT2PX = (pts) => Math.round(pts * (96/72));
+const ensureHash = (c) => (c ? (c[0]==='#' ? c : '#'+c) : '#000');
+
+// ======== Slide Master Definition ========
+const slideMaster = {
+  title: "GramenerTitleSlideMaster",
+  background: { color: "FFFFFF" },
+  objects: [
+    { placeholder: { options: { name: "logo", type: "pic", x: 0.5, y: 0.5, w: 2.5, h: 0.8 } } },
+    { placeholder: { options: { name: "title", type: "body", x: 0.5, y: 3.5, w: 6, h: 1.2, fontSize: 48, fontFace: "Calibri", bold: true, color: "1F1F1F", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "breadcrumb", type: "body", x: 0.5, y: 5.8, w: 6, h: 0.8, fontSize: 14, fontFace: "Calibri", color: "666666", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "date", type: "body", x: 0.5, y: 9, w: 2, h: 0.5, fontSize: 18, fontFace: "Calibri", color: "333333", align: "left", valign: "bottom" } } },
+    { placeholder: { options: { name: "background_image", type: "pic", x: 6.8, y: 0, w: 6.4, h: 10, sizing: { type: "cover", w: 6.4, h: 10 } } } }
+  ]
+};
+
+// ======== Dummy Data ========
+const placeholderValues = {
+  "logo": "https://via.placeholder.com/250x80?text=Logo",
+  "title": "Gramener All Hands Meet",
+  "breadcrumb": "GDrive > Gramener Team > Shared Documents > General > All Hands\nhas the All-Hands decks",
+  "date": "23 Apr 2025",
+  "background_image": "https://via.placeholder.com/640x960?text=Right+Image"
+};
+
+// ======== Render Slide in Browser ========
+function renderPreview() {
+  const container = document.getElementById('slide');
+  container.innerHTML = '';
+  container.style.backgroundColor = ensureHash(slideMaster.background.color);
+
+  slideMaster.objects.forEach(obj => {
+    const opt = obj.placeholder.options;
+    const val = placeholderValues[opt.name];
+    if (!val) return;
+
+    if (opt.type === 'pic') {
+      const img = document.createElement('img');
+      img.src = val;
+      img.style.position = 'absolute';
+      img.style.left = IN2PX(opt.x) + 'px';
+      img.style.top = IN2PX(opt.y) + 'px';
+      img.style.width = IN2PX(opt.w) + 'px';
+      img.style.height = IN2PX(opt.h) + 'px';
+      img.style.objectFit = (opt.sizing && opt.sizing.type === 'cover') ? 'cover' : 'contain';
+      container.appendChild(img);
+    }
+
+    if (opt.type === 'body') {
+      const div = document.createElement('div');
+      div.textContent = val;
+      div.style.position = 'absolute';
+      div.style.left = IN2PX(opt.x) + 'px';
+      div.style.top = IN2PX(opt.y) + 'px';
+      div.style.width = IN2PX(opt.w) + 'px';
+      div.style.height = IN2PX(opt.h) + 'px';
+      div.style.fontFamily = opt.fontFace || 'Arial';
+      div.style.fontSize = PT2PX(opt.fontSize || 14) + 'px';
+      div.style.fontWeight = opt.bold ? 'bold' : 'normal';
+      div.style.color = ensureHash(opt.color);
+      div.style.textAlign = opt.align || 'left';
+      div.style.display = 'flex';
+      div.style.flexDirection = 'column';
+      div.style.justifyContent =
+        opt.valign === 'middle' ? 'center' :
+        opt.valign === 'bottom' ? 'flex-end' : 'flex-start';
+      div.style.whiteSpace = 'pre-wrap';
+      container.appendChild(div);
+    }
+  });
+}
+
+// ======== Download as PDF ========
+document.getElementById('pdfBtn').addEventListener('click', async () => {
+  const { jsPDF } = window.jspdf;
+  const canvas = await html2canvas(document.getElementById('slide'));
+  const imgData = canvas.toDataURL('image/png');
+  const pdf = new jsPDF({ orientation: 'landscape', unit: 'pt', format: [960, 540] });
+  pdf.addImage(imgData, 'PNG', 0, 0, 960, 540);
+  pdf.save('SlideMasterPreview.pdf');
+});
+
+renderPreview();
+</script>
+</body>
+</html>

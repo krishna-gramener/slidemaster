@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>100% Adoption Slide - Slide Master</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  body { font-family: Arial, sans-serif; margin: 14px; }
+  #slide { width: 960px; height: 540px; border: 1px solid #999; background: #fff; position: relative; overflow: hidden; }
+</style>
+</head>
+<body>
+
+<h3>100% Adoption Slide — Preview</h3>
+<div id="slide"></div>
+<br>
+<button id="pdfBtn">Download as PDF</button>
+
+<script>
+const IN2PX = inches => Math.round(inches * 96);
+const PT2PX = pts => Math.round(pts * (96/72));
+const ensureHash = c => (c ? (c[0]==='#' ? c : '#'+c) : '#000');
+
+// ======== Slide Master ========
+const master = {
+  background: { color: "FFFFFF" },
+  objects: [
+    // Heading
+    { placeholder: { options: { name: "heading", type: "body", x: 0.3, y: 0.2, w: 8, h: 0.8, fontSize: 24, fontFace: "Arial", bold: true, color: "000000", align: "left" } } },
+    
+    // Background figure
+    { placeholder: { options: { name: "bg_image", type: "pic", x: 2.6, y: 1.25, w: 4.8, h: 3.1 } } },
+
+    // Four text boxes (purple background)
+    { placeholder: { options: { name: "box1", type: "box", x: 4.06, y: 0.63, w: 1.88, h: 0.96, fill: "5e1b72", fontSize: 14, fontFace: "Arial", color: "FFFFFF", bold: false } } },
+    { placeholder: { options: { name: "box2", type: "box", x: 6.25, y: 2.4,  w: 1.88, h: 0.96, fill: "5e1b72", fontSize: 14, fontFace: "Arial", color: "FFFFFF" } } },
+    { placeholder: { options: { name: "box3", type: "box", x: 4.06, y: 3.96, w: 1.88, h: 0.96, fill: "5e1b72", fontSize: 14, fontFace: "Arial", color: "FFFFFF" } } },
+    { placeholder: { options: { name: "box4", type: "box", x: 1.88, y: 2.4,  w: 1.88, h: 0.96, fill: "5e1b72", fontSize: 14, fontFace: "Arial", color: "FFFFFF" } } }
+  ]
+};
+
+// ======== Dummy Values ========
+const values = {
+  heading: "We engineer every solution for 100% adoption",
+  bg_image: "https://via.placeholder.com/460x300/dda0dd/ffffff?text=Figure+Image",
+  box1: "Vet the ideas\nCross-functional workshops generate a pipeline of 50+ vetted AI use cases.",
+  box2: "Prototype rapidly\nFast-track PoCs, lowering technical cost iterating with business for alignment.",
+  box3: "Deploy into their workflow\nIntegrate into business workflow. AI goes to the user, not the other way around.",
+  box4: "Fill adoption gaps\nHuman in loop. Training. Ideate from logs and feedback."
+};
+
+// ======== Render Preview ========
+function renderPreview() {
+  const cont = document.getElementById('slide');
+  cont.innerHTML = '';
+  cont.style.backgroundColor = ensureHash(master.background.color);
+
+  master.objects.forEach(obj => {
+    const opt = obj.placeholder.options;
+    const val = values[opt.name];
+    if (!val) return;
+
+    if (opt.type === 'pic') {
+      const img = document.createElement('img');
+      img.src = val;
+      img.style.position = 'absolute';
+      img.style.left = IN2PX(opt.x) + 'px';
+      img.style.top = IN2PX(opt.y) + 'px';
+      img.style.width = IN2PX(opt.w) + 'px';
+      img.style.height = IN2PX(opt.h) + 'px';
+      img.style.objectFit = 'cover';
+      cont.appendChild(img);
+    } 
+    else if (opt.type === 'box') {
+      const div = document.createElement('div');
+      div.textContent = val;
+      div.style.position = 'absolute';
+      div.style.left = IN2PX(opt.x) + 'px';
+      div.style.top  = IN2PX(opt.y) + 'px';
+      div.style.width = IN2PX(opt.w) + 'px';
+      div.style.height= IN2PX(opt.h) + 'px';
+      div.style.fontFamily = opt.fontFace || 'Arial';
+      div.style.fontSize = PT2PX(opt.fontSize || 12) + 'px';
+      div.style.fontWeight = opt.bold ? 'bold' : 'normal';
+      div.style.color = ensureHash(opt.color);
+      div.style.backgroundColor = ensureHash(opt.fill);
+      div.style.padding = '10px';
+      div.style.borderRadius = '10px';
+      div.style.whiteSpace = 'pre-wrap';
+      cont.appendChild(div);
+    } 
+    else {
+      const div = document.createElement('div');
+      div.textContent = val;
+      div.style.position = 'absolute';
+      div.style.left = IN2PX(opt.x) + 'px';
+      div.style.top  = IN2PX(opt.y) + 'px';
+      div.style.width = IN2PX(opt.w) + 'px';
+      div.style.height= IN2PX(opt.h) + 'px';
+      div.style.fontFamily = opt.fontFace || 'Arial';
+      div.style.fontSize = PT2PX(opt.fontSize || 12) + 'px';
+      div.style.fontWeight = opt.bold ? 'bold' : 'normal';
+      div.style.color = ensureHash(opt.color);
+      div.style.whiteSpace = 'pre-wrap';
+      cont.appendChild(div);
+    }
+  });
+}
+
+// ======== Download as PDF ========
+document.getElementById('pdfBtn').addEventListener('click', async () => {
+  const { jsPDF } = window.jspdf;
+  const canvas = await html2canvas(document.getElementById('slide'));
+  const imgData = canvas.toDataURL('image/png');
+  const pdf = new jsPDF({ orientation: 'landscape', unit: 'pt', format: [960, 540] });
+  pdf.addImage(imgData, 'PNG', 0, 0, 960, 540);
+  pdf.save('100PercentAdoption.pdf');
+});
+
+renderPreview();
+</script>
+</body>
+</html>

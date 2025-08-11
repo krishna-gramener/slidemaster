@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Movement Slide</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+    }
+    #slide {
+      width: 960px;
+      height: 540px;
+      border: 1px solid #ccc;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+    }
+    button {
+      margin: 10px;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="controls">
+    <button onclick="renderPreview()">Render Preview</button>
+    <button onclick="downloadPDF()">Download PDF</button>
+  </div>
+  <div id="slide"></div>
+
+<script>
+// ======== Slide Master Definition ========
+const slideMaster = {
+  title: "EmployeeMovementSlide",
+  background: { color: "FFFFFF" },
+  objects: [
+    // Header banner with title
+    { shape: { options: { type: "rect", x: 0, y: 0, w: 10, h: 0.7, fill: "27235C", lineColor: "27235C", lineWidth: 0 } } },
+    { placeholder: { options: { name: "main_title", type: "body", x: 0.5, y: 0.15, w: 9, h: 0.4, fontSize: 24, fontFace: "Arial", bold: true, color: "FFFFFF", align: "left", valign: "middle" } } },
+    
+    // Q1 2025 Row
+    { shape: { options: { type: "rect", x: 0.8, y: 1.2, w: 2.5, h: 0.4, fill: "D4DAED", lineColor: "D4DAED", lineWidth: 0, rx: 20, ry: 20 } } },
+    { placeholder: { options: { name: "joined_q1_2025_label", type: "body", x: 0.9, y: 1.2, w: 2.3, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "middle" } } },
+    { shape: { options: { type: "rect", x: 2.6, y: 1.2, w: 0.6, h: 0.4, fill: "D4DAED", lineColor: "D4DAED", lineWidth: 0 } } },
+    { placeholder: { options: { name: "joined_q1_2025_value", type: "body", x: 2.6, y: 1.2, w: 0.6, h: 0.4, fontSize: 14, fontFace: "Arial", bold: true, color: "000000", align: "center", valign: "middle" } } },
+    
+    { shape: { options: { type: "rect", x: 0.8, y: 1.65, w: 2.5, h: 0.4, fill: "FFDFCC", lineColor: "FFDFCC", lineWidth: 0, rx: 20, ry: 20 } } },
+    { placeholder: { options: { name: "left_q1_2025_label", type: "body", x: 0.9, y: 1.65, w: 2.3, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "middle" } } },
+    { shape: { options: { type: "rect", x: 2.6, y: 1.65, w: 0.6, h: 0.4, fill: "FFDFCC", lineColor: "FFDFCC", lineWidth: 0 } } },
+    { placeholder: { options: { name: "left_q1_2025_value", type: "body", x: 2.6, y: 1.65, w: 0.6, h: 0.4, fontSize: 14, fontFace: "Arial", bold: true, color: "000000", align: "center", valign: "middle" } } },
+    
+    // Q4 2024 Row
+    { shape: { options: { type: "rect", x: 0.8, y: 2.1, w: 2.5, h: 0.4, fill: "D4DAED", lineColor: "D4DAED", lineWidth: 0, rx: 20, ry: 20 } } },
+    { placeholder: { options: { name: "joined_q4_2024_label", type: "body", x: 0.9, y: 2.1, w: 2.3, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "middle" } } },
+    { shape: { options: { type: "rect", x: 2.6, y: 2.1, w: 0.6, h: 0.4, fill: "D4DAED", lineColor: "D4DAED", lineWidth: 0 } } },
+    { placeholder: { options: { name: "joined_q4_2024_value", type: "body", x: 2.6, y: 2.1, w: 0.6, h: 0.4, fontSize: 14, fontFace: "Arial", bold: true, color: "000000", align: "center", valign: "middle" } } },
+    
+    { shape: { options: { type: "rect", x: 0.8, y: 2.55, w: 2.5, h: 0.4, fill: "FFDFCC", lineColor: "FFDFCC", lineWidth: 0, rx: 20, ry: 20 } } },
+    { placeholder: { options: { name: "left_q4_2024_label", type: "body", x: 0.9, y: 2.55, w: 2.3, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "middle" } } },
+    { shape: { options: { type: "rect", x: 2.6, y: 2.55, w: 0.6, h: 0.4, fill: "FFDFCC", lineColor: "FFDFCC", lineWidth: 0 } } },
+    { placeholder: { options: { name: "left_q4_2024_value", type: "body", x: 2.6, y: 2.55, w: 0.6, h: 0.4, fontSize: 14, fontFace: "Arial", bold: true, color: "000000", align: "center", valign: "middle" } } },
+    
+    // Q3 2024 Row
+    { shape: { options: { type: "rect", x: 0.8, y: 3.0, w: 2.5, h: 0.4, fill: "D4DAED", lineColor: "D4DAED", lineWidth: 0, rx: 20, ry: 20 } } },
+    { placeholder: { options: { name: "joined_q3_2024_label", type: "body", x: 0.9, y: 3.0, w: 2.3, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "middle" } } },
+    { shape: { options: { type: "rect", x: 2.6, y: 3.0, w: 0.6, h: 0.4, fill: "D4DAED", lineColor: "D4DAED", lineWidth: 0 } } },
+    { placeholder: { options: { name: "joined_q3_2024_value", type: "body", x: 2.6, y: 3.0, w: 0.6, h: 0.4, fontSize: 14, fontFace: "Arial", bold: true, color: "000000", align: "center", valign: "middle" } } },
+    
+    { shape: { options: { type: "rect", x: 0.8, y: 3.45, w: 2.5, h: 0.4, fill: "FFDFCC", lineColor: "FFDFCC", lineWidth: 0, rx: 20, ry: 20 } } },
+    { placeholder: { options: { name: "left_q3_2024_label", type: "body", x: 0.9, y: 3.45, w: 2.3, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "middle" } } },
+    { shape: { options: { type: "rect", x: 2.6, y: 3.45, w: 0.6, h: 0.4, fill: "FFDFCC", lineColor: "FFDFCC", lineWidth: 0 } } },
+    { placeholder: { options: { name: "left_q3_2024_value", type: "body", x: 2.6, y: 3.45, w: 0.6, h: 0.4, fontSize: 14, fontFace: "Arial", bold: true, color: "000000", align: "center", valign: "middle" } } },
+    
+    // Q2 2024 Row
+    { shape: { options: { type: "rect", x: 0.8, y: 3.9, w: 2.5, h: 0.4, fill: "D4DAED", lineColor: "D4DAED", lineWidth: 0, rx: 20, ry: 20 } } },
+    { placeholder: { options: { name: "joined_q2_2024_label", type: "body", x: 0.9, y: 3.9, w: 2.3, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "middle" } } },
+    { shape: { options: { type: "rect", x: 2.6, y: 3.9, w: 0.6, h: 0.4, fill: "D4DAED", lineColor: "D4DAED", lineWidth: 0 } } },
+    { placeholder: { options: { name: "joined_q2_2024_value", type: "body", x: 2.6, y: 3.9, w: 0.6, h: 0.4, fontSize: 14, fontFace: "Arial", bold: true, color: "000000", align: "center", valign: "middle" } } },
+    
+    { shape: { options: { type: "rect", x: 0.8, y: 4.35, w: 2.5, h: 0.4, fill: "FFDFCC", lineColor: "FFDFCC", lineWidth: 0, rx: 20, ry: 20 } } },
+    { placeholder: { options: { name: "left_q2_2024_label", type: "body", x: 0.9, y: 4.35, w: 2.3, h: 0.4, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "middle" } } },
+    { shape: { options: { type: "rect", x: 2.6, y: 4.35, w: 0.6, h: 0.4, fill: "FFDFCC", lineColor: "FFDFCC", lineWidth: 0 } } },
+    { placeholder: { options: { name: "left_q2_2024_value", type: "body", x: 2.6, y: 4.35, w: 0.6, h: 0.4, fontSize: 14, fontFace: "Arial", bold: true, color: "000000", align: "center", valign: "middle" } } },
+    
+    // Right side text box
+    { placeholder: { options: { name: "right_side_text", type: "body", x: 5.0, y: 1.2, w: 4.5, h: 3.5, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "top" } } },
+    
+    // Footer with page number
+    { placeholder: { options: { name: "footer_text", type: "body", x: 0.5, y: 4.9, w: 9, h: 0.2, fontSize: 10, fontFace: "Arial", color: "666666", align: "left", valign: "bottom" } } },
+    { placeholder: { options: { name: "page_number", type: "body", x: 9.5, y: 4.9, w: 0.5, h: 0.2, fontSize: 10, fontFace: "Arial", color: "666666", align: "right", valign: "bottom" } } }
+  ]
+};
+
+// ======== Placeholder Values ========
+const placeholderValues = {
+  main_title: "Employee Movement",
+  joined_q1_2025_label: "Joined Q1 2025",
+  joined_q1_2025_value: "12",
+  left_q1_2025_label: "Left Q1 2025",
+  left_q1_2025_value: "5",
+  joined_q4_2024_label: "Joined Q4 2024",
+  joined_q4_2024_value: "8",
+  left_q4_2024_label: "Left Q4 2024",
+  left_q4_2024_value: "3",
+  joined_q3_2024_label: "Joined Q3 2024",
+  joined_q3_2024_value: "10",
+  left_q3_2024_label: "Left Q3 2024",
+  left_q3_2024_value: "4",
+  joined_q2_2024_label: "Joined Q2 2024",
+  joined_q2_2024_value: "7",
+  left_q2_2024_label: "Left Q2 2024",
+  left_q2_2024_value: "2",
+  right_side_text: "Employee movement has shown a positive trend in Q1 2025 with more joiners than leavers. The overall retention rate has improved compared to previous quarters.",
+  footer_text: "Confidential",
+  page_number: "1"
+};
+
+// ======== Render Function ========
+function renderPreview() {
+  const slideContainer = document.getElementById('slide');
+  slideContainer.innerHTML = '';
+  slideContainer.style.position = 'relative';
+  slideContainer.style.width = '960px';
+  slideContainer.style.height = '540px';
+  slideContainer.style.backgroundColor = `#${slideMaster.background.color}`;
+  slideContainer.style.overflow = 'hidden';
+  
+  // Render all objects from slideMaster
+  slideMaster.objects.forEach(obj => {
+    if (obj.placeholder) {
+      const options = obj.placeholder.options;
+      const value = placeholderValues[options.name] || '';
+      
+      // Convert inches to pixels (assuming 96dpi)
+      const x = options.x * 96;
+      const y = options.y * 96;
+      const width = options.w * 96;
+      const height = options.h * 96;
+      
+      const element = document.createElement('div');
+      element.style.position = 'absolute';
+      element.style.left = `${x}px`;
+      element.style.top = `${y}px`;
+      element.style.width = `${width}px`;
+      element.style.height = `${height}px`;
+      
+      // Handle different placeholder types
+      if (options.type === 'body') {
+        element.style.fontFamily = options.fontFace || 'Arial';
+        element.style.fontSize = `${options.fontSize}px`;
+        element.style.color = `#${options.color}`;
+        element.style.textAlign = options.align || 'left';
+        element.style.fontWeight = options.bold ? 'bold' : 'normal';
+        element.style.display = 'flex';
+        
+        // Handle vertical alignment
+        if (options.valign === 'middle') {
+          element.style.alignItems = 'center';
+        } else if (options.valign === 'bottom') {
+          element.style.alignItems = 'flex-end';
+        } else {
+          element.style.alignItems = 'flex-start';
+        }
+        
+        // Handle rotation if specified
+        if (options.rotate) {
+          element.style.transform = `rotate(${options.rotate}deg)`;
+          element.style.transformOrigin = 'center left';
+        }
+        
+        // Handle newlines in text
+        if (value.includes('\n')) {
+          element.style.whiteSpace = 'pre-wrap';
+          element.style.lineHeight = '1.5';
+        }
+        
+        element.textContent = value;
+      } else if (options.type === 'pic') {
+        const img = document.createElement('img');
+        img.src = value;
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = 'contain';
+        element.appendChild(img);
+      } else if (options.type === 'html') {
+        element.style.fontFamily = options.fontFace || 'Arial';
+        element.style.fontSize = `${options.fontSize}px`;
+        element.style.color = `#${options.color}`;
+        element.style.textAlign = options.align || 'left';
+        element.style.fontWeight = options.bold ? 'bold' : 'normal';
+        element.innerHTML = value;
+      }
+      
+      slideContainer.appendChild(element);
+    } else if (obj.shape) {
+      const options = obj.shape.options;
+      
+      // Convert inches to pixels (assuming 96dpi)
+      const x = options.x * 96;
+      const y = options.y * 96;
+      const width = options.w * 96;
+      const height = options.h * 96;
+      
+      if (options.type === 'line') {
+        const line = document.createElement('div');
+        line.style.position = 'absolute';
+        line.style.left = `${x}px`;
+        line.style.top = `${y}px`;
+        
+        // Horizontal line
+        if (width > 0 && height === 0) {
+          line.style.width = `${width}px`;
+          line.style.height = '1px';
+          line.style.borderTop = `${options.lineWidth}px solid #${options.lineColor}`;
+        }
+        // Vertical line
+        else if (width === 0 && height > 0) {
+          line.style.width = '1px';
+          line.style.height = `${height}px`;
+          line.style.borderLeft = `${options.lineWidth}px solid #${options.lineColor}`;
+        }
+        
+        slideContainer.appendChild(line);
+      } else if (options.type === 'rect') {
+        const rect = document.createElement('div');
+        rect.style.position = 'absolute';
+        rect.style.left = `${x}px`;
+        rect.style.top = `${y}px`;
+        rect.style.width = `${width}px`;
+        rect.style.height = `${height}px`;
+        
+        if (options.fill) {
+          rect.style.backgroundColor = `#${options.fill}`;
+        }
+        
+        if (options.lineColor) {
+          rect.style.border = `${options.lineWidth}px solid #${options.lineColor}`;
+        }
+        
+        // Handle rounded corners if specified
+        if (options.rx && options.ry) {
+          rect.style.borderRadius = `${options.rx}px ${options.ry}px`;
+        }
+        
+        slideContainer.appendChild(rect);
+      }
+    }
+  });
+}
+
+// Call renderPreview when the page loads
+window.onload = function() {
+  renderPreview();
+};
+
+// ======== PDF Download Function ========
+function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+  const slideElement = document.getElementById('slide');
+  
+  html2canvas(slideElement, {
+    scale: 2,
+    useCORS: true,
+    logging: false
+  }).then(canvas => {
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jsPDF({
+      orientation: 'landscape',
+      unit: 'in',
+      format: [10, 5.625] // 960x540 at 96dpi
+    });
+    
+    pdf.addImage(imgData, 'PNG', 0, 0, 10, 5.625);
+    pdf.save('employee-movement-slide.pdf');
+  });
+}
+</script>
+</body>
+</html>

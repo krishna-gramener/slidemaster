@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Questions from the Team Slide</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+    }
+    #slide {
+      width: 960px;
+      height: 540px;
+      border: 1px solid #ccc;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+    }
+    button {
+      margin: 10px;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="controls">
+    <button onclick="renderPreview()">Render Preview</button>
+    <button onclick="downloadPDF()">Download PDF</button>
+  </div>
+  <div id="slide"></div>
+
+<script>
+// ======== Slide Master Definition ========
+const slideMaster = {
+  title: "QuestionsFromTeamSlide",
+  background: { color: "FFFFFF" },
+  objects: [
+    // Left side banner
+    { shape: { options: { type: "rect", x: 0, y: 0, w: 4, h: 5.625, fill: "27235C", lineColor: "27235C", lineWidth: 0 } } },
+    
+    // Title on left side
+    { placeholder: { options: { name: "main_title", type: "body", x: 0.5, y: 2.5, w: 3, h: 1, fontSize: 36, fontFace: "Arial", bold: true, color: "FFFFFF", align: "left", valign: "middle" } } },
+    
+    // Company logo
+    { placeholder: { options: { name: "company_logo", type: "body", x: 0.5, y: 5.0, w: 0.5, h: 0.5, fontSize: 36, fontFace: "Arial", bold: true, color: "FFFFFF", align: "left", valign: "bottom" } } },
+    
+    // Questions on right side
+    { placeholder: { options: { name: "question1", type: "body", x: 5.0, y: 0.8, w: 4.5, h: 0.5, fontSize: 18, fontFace: "Arial", color: "000000", align: "left", valign: "middle" } } },
+    
+    { placeholder: { options: { name: "question2", type: "body", x: 5.0, y: 1.7, w: 4.5, h: 0.5, fontSize: 18, fontFace: "Arial", color: "000000", align: "left", valign: "middle" } } },
+    
+    { placeholder: { options: { name: "question3", type: "body", x: 5.0, y: 2.6, w: 4.5, h: 0.5, fontSize: 18, fontFace: "Arial", color: "000000", align: "left", valign: "middle" } } },
+    
+    { placeholder: { options: { name: "question4", type: "body", x: 5.0, y: 3.5, w: 4.5, h: 0.5, fontSize: 18, fontFace: "Arial", color: "000000", align: "left", valign: "middle" } } },
+    
+    { placeholder: { options: { name: "question5", type: "body", x: 5.0, y: 4.4, w: 4.5, h: 0.5, fontSize: 18, fontFace: "Arial", color: "000000", align: "left", valign: "middle" } } },
+    
+    // Page number
+    { placeholder: { options: { name: "page_number", type: "body", x: 9.5, y: 5.4, w: 0.5, h: 0.2, fontSize: 10, fontFace: "Arial", color: "666666", align: "right", valign: "bottom" } } }
+  ]
+};
+
+// ======== Placeholder Values ========
+const placeholderValues = {
+  main_title: "Questions from the team",
+  company_logo: "G",
+  question1: "When can we expect a public Wikipedia page for Gramener?",
+  question2: "When can we expect the appraisal?",
+  question3: "When is the annual bonus paid out?",
+  question4: "Any plans for employer-side contributions towards NPS?",
+  question5: "Can we top up medical insurance? Or go for a corporate term plan?",
+  page_number: "9"
+};
+
+// ======== Render Function ========
+function renderPreview() {
+  const slideContainer = document.getElementById('slide');
+  slideContainer.innerHTML = '';
+  slideContainer.style.position = 'relative';
+  slideContainer.style.width = '960px';
+  slideContainer.style.height = '540px';
+  slideContainer.style.backgroundColor = `#${slideMaster.background.color}`;
+  slideContainer.style.overflow = 'hidden';
+  
+  slideMaster.objects.forEach(obj => {
+    if (obj.placeholder) {
+      const options = obj.placeholder.options;
+      const value = placeholderValues[options.name] || '';
+      
+      const element = document.createElement('div');
+      element.style.position = 'absolute';
+      element.style.left = `${options.x * 96}px`;
+      element.style.top = `${options.y * 96}px`;
+      element.style.width = `${options.w * 96}px`;
+      element.style.height = `${options.h * 96}px`;
+      element.style.fontFamily = options.fontFace || 'Arial';
+      element.style.fontSize = `${options.fontSize}px`;
+      element.style.color = `#${options.color}`;
+      element.style.textAlign = options.align || 'left';
+      element.style.fontWeight = options.bold ? 'bold' : 'normal';
+      element.style.display = 'flex';
+      
+      // Handle vertical alignment
+      if (options.valign === 'middle') {
+        element.style.alignItems = 'center';
+      } else if (options.valign === 'bottom') {
+        element.style.alignItems = 'flex-end';
+      } else {
+        element.style.alignItems = 'flex-start';
+      }
+      
+      // Handle rotation if specified
+      if (options.rotate) {
+        element.style.transform = `rotate(${options.rotate}deg)`;
+        element.style.transformOrigin = 'center left';
+      }
+      
+      // Handle newlines in text
+      if (value.includes('\n')) {
+        element.style.whiteSpace = 'pre-line';
+      }
+      
+      if (options.type === 'pic' && value) {
+        const img = document.createElement('img');
+        img.src = value;
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = 'contain';
+        element.appendChild(img);
+      } else if (options.type === 'html') {
+        element.innerHTML = value;
+      } else {
+        element.textContent = value;
+      }
+      
+      slideContainer.appendChild(element);
+    } else if (obj.shape) {
+      const options = obj.shape.options;
+      
+      // Convert inches to pixels (assuming 96dpi)
+      const x = options.x * 96;
+      const y = options.y * 96;
+      const width = options.w * 96;
+      const height = options.h * 96;
+      
+      if (options.type === 'line') {
+        const line = document.createElement('div');
+        line.style.position = 'absolute';
+        line.style.left = `${x}px`;
+        line.style.top = `${y}px`;
+        
+        // Horizontal line
+        if (width > 0 && height === 0) {
+          line.style.width = `${width}px`;
+          line.style.height = '1px';
+          line.style.borderTop = `${options.lineWidth}px solid #${options.lineColor}`;
+        }
+        // Vertical line
+        else if (width === 0 && height > 0) {
+          line.style.width = '1px';
+          line.style.height = `${height}px`;
+          line.style.borderLeft = `${options.lineWidth}px solid #${options.lineColor}`;
+        }
+        
+        slideContainer.appendChild(line);
+      } else if (options.type === 'rect') {
+        const rect = document.createElement('div');
+        rect.style.position = 'absolute';
+        rect.style.left = `${x}px`;
+        rect.style.top = `${y}px`;
+        rect.style.width = `${width}px`;
+        rect.style.height = `${height}px`;
+        
+        if (options.fill) {
+          rect.style.backgroundColor = `#${options.fill}`;
+        }
+        
+        if (options.lineColor) {
+          rect.style.border = `${options.lineWidth}px solid #${options.lineColor}`;
+        }
+        
+        if (options.rx && options.ry) {
+          rect.style.borderRadius = `${options.rx}px / ${options.ry}px`;
+        }
+        
+        slideContainer.appendChild(rect);
+      }
+    }
+  });
+}
+
+// ======== PDF Download Function ========
+function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+  const slideElement = document.getElementById('slide');
+  
+  html2canvas(slideElement, {
+    scale: 2,
+    useCORS: true,
+    logging: false
+  }).then(canvas => {
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jsPDF({
+      orientation: 'landscape',
+      unit: 'in',
+      format: [10, 5.625] // 960x540 at 96dpi
+    });
+    
+    pdf.addImage(imgData, 'PNG', 0, 0, 10, 5.625);
+    pdf.save('questions-from-team-slide.pdf');
+  });
+}
+
+// Initialize the preview when the page loads
+window.onload = function() {
+  renderPreview();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Engagement Layers - Slide Master</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 14px; }
+    #slide {
+      width: 960px;   /* 10in @ 96dpi */
+      height: 540px;  /* 5.625in @ 96dpi */
+      border: 1px solid #999;
+      background: white;
+      position: relative;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+<h3>Engagement Layers Slide - Preview</h3>
+<div id="slide"></div>
+<br>
+<button id="pdfBtn">Download as PDF</button>
+
+<script>
+// ======== Helper functions ========
+const IN2PX = (inches) => Math.round(inches * 96);
+const PT2PX = (pts) => Math.round(pts * (96/72));
+const ensureHash = (c) => (c ? (c[0]==='#' ? c : '#'+c) : '#000');
+
+// ======== Slide Master Definition ========
+const slideMaster = {
+  title: "EngagementLayersSlide",
+  background: { color: "FFFFFF" },
+  objects: [
+    // Main title - spans the entire width
+    { placeholder: { options: { name: "main_title", type: "body", x: 0.5, y: 0.5, w: 9, h: 0.6, fontSize: 24, fontFace: "Arial", bold: true, color: "000000", align: "left", valign: "top" } } },
+    
+    // Left side content - text section
+    { placeholder: { options: { name: "left_subtitle", type: "html", x: 0.5, y: 1.4, w: 4.3, h: 0.6, fontSize: 20, fontFace: "Arial", color: "000000", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "left_and", type: "html", x: 0.5, y: 2.0, w: 4.3, h: 0.6, fontSize: 20, fontFace: "Arial", bold: true, color: "000000", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "left_operations", type: "html", x: 0.5, y: 2.6, w: 4.3, h: 0.6, fontSize: 20, fontFace: "Arial", color: "000000", align: "left", valign: "top" } } },
+    
+    // Right side - 2x2 grid with quadrants
+    // Top-left quadrant
+    { placeholder: { options: { name: "topleft_title", type: "body", x: 0.5, y: 3.5, w: 4.3, h: 0.5, fontSize: 18, fontFace: "Arial", bold: true, color: "000000", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "topleft_desc", type: "body", x: 0.5, y: 4.0, w: 4.3, h: 0.5, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "topleft_bullets", type: "body", x: 0.5, y: 4.5, w: 4.3, h: 1.0, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "top" } } },
+    
+    // Bottom-left quadrant
+    { placeholder: { options: { name: "bottomleft_title", type: "body", x: 0.5, y: 5.8, w: 4.3, h: 0.5, fontSize: 18, fontFace: "Arial", bold: true, color: "000000", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "bottomleft_desc", type: "body", x: 0.5, y: 6.3, w: 4.3, h: 0.5, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "bottomleft_bullets", type: "body", x: 0.5, y: 6.8, w: 4.3, h: 0.5, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "top" } } },
+    
+    // Right side grid - table format
+    // Grid container
+    { shape: { options: { type: "rect", x: 5.0, y: 1.4, w: 4.5, h: 6.0, fill: "FFFFFF", lineColor: "CCCCCC", lineWidth: 1 } } },
+    
+    // Grid lines
+    { shape: { options: { type: "line", x: 5.0, y: 3.7, w: 4.5, h: 0, lineColor: "CCCCCC", lineWidth: 1 } } },
+    { shape: { options: { type: "line", x: 7.25, y: 1.4, w: 0, h: 6.0, lineColor: "CCCCCC", lineWidth: 1 } } },
+    
+    // Top-right quadrant
+    { placeholder: { options: { name: "topright_title", type: "body", x: 5.1, y: 1.5, w: 2.0, h: 0.5, fontSize: 16, fontFace: "Arial", bold: true, color: "000000", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "topright_desc", type: "body", x: 5.1, y: 2.0, w: 2.0, h: 1.5, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "topright_logo", type: "pic", x: 5.1, y: 2.8, w: 2.0, h: 0.7 } } },
+    
+    // Top-far-right quadrant
+    { placeholder: { options: { name: "topfarright_title", type: "body", x: 7.35, y: 1.5, w: 2.0, h: 0.5, fontSize: 16, fontFace: "Arial", bold: true, color: "000000", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "topfarright_desc", type: "body", x: 7.35, y: 2.0, w: 2.0, h: 1.5, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "topfarright_logo", type: "pic", x: 7.35, y: 2.8, w: 2.0, h: 0.7 } } },
+    
+    // Bottom-right quadrant
+    { placeholder: { options: { name: "bottomright_title", type: "body", x: 5.1, y: 3.8, w: 2.0, h: 0.5, fontSize: 16, fontFace: "Arial", bold: true, color: "000000", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "bottomright_desc", type: "body", x: 5.1, y: 4.3, w: 2.0, h: 1.5, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "bottomright_logo", type: "pic", x: 5.1, y: 5.1, w: 2.0, h: 0.7 } } },
+    
+    // Bottom-far-right quadrant
+    { placeholder: { options: { name: "bottomfarright_title", type: "body", x: 7.35, y: 3.8, w: 2.0, h: 0.5, fontSize: 16, fontFace: "Arial", bold: true, color: "000000", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "bottomfarright_desc", type: "body", x: 7.35, y: 4.3, w: 2.0, h: 1.5, fontSize: 14, fontFace: "Arial", color: "000000", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "bottomfarright_logo", type: "pic", x: 7.35, y: 5.1, w: 2.0, h: 0.7 } } },
+    
+    // Axis labels for the grid
+    { placeholder: { options: { name: "depth_label", type: "body", x: 4.7, y: 3.7, w: 0.3, h: 1.5, fontSize: 14, fontFace: "Arial", color: "666666", align: "center", valign: "middle", rotate: 270 } } },
+    { placeholder: { options: { name: "breadth_label", type: "body", x: 6.5, y: 7.3, w: 1.5, h: 0.3, fontSize: 14, fontFace: "Arial", color: "666666", align: "center", valign: "middle" } } },
+    
+    // High/Low labels for the grid
+    { placeholder: { options: { name: "high_top", type: "body", x: 4.7, y: 1.6, w: 0.3, h: 0.3, fontSize: 14, fontFace: "Arial", color: "666666", align: "left", valign: "middle" } } },
+    { placeholder: { options: { name: "low_bottom", type: "body", x: 4.7, y: 6.8, w: 0.3, h: 0.3, fontSize: 14, fontFace: "Arial", color: "666666", align: "left", valign: "middle" } } },
+    { placeholder: { options: { name: "low_left", type: "body", x: 5.5, y: 7.3, w: 0.5, h: 0.3, fontSize: 14, fontFace: "Arial", color: "666666", align: "center", valign: "middle" } } },
+    { placeholder: { options: { name: "high_right", type: "body", x: 8.5, y: 7.3, w: 0.5, h: 0.3, fontSize: 14, fontFace: "Arial", color: "666666", align: "center", valign: "middle" } } },
+    
+    // Footer elements
+    { placeholder: { options: { name: "company_logo", type: "pic", x: 0.5, y: 7.5, w: 1.0, h: 0.3 } } },
+    { placeholder: { options: { name: "footer_text", type: "body", x: 1.6, y: 7.5, w: 7.9, h: 0.4, fontSize: 10, fontFace: "Arial", color: "666666", align: "left", valign: "bottom" } } },
+    { placeholder: { options: { name: "page_number", type: "body", x: 9.2, y: 7.5, w: 0.5, h: 0.4, fontSize: 10, fontFace: "Arial", color: "666666", align: "right", valign: "bottom" } } }
+  ]
+};
+
+// ======== Placeholder Values ========
+const placeholderValues = {
+  main_title: "We engage at data, tech, design, and operations layers",
+  left_subtitle: "We engage at data, tech, design,",
+  left_and: "<u>and</u>",
+  left_operations: "operations layers",
+  
+  topleft_title: "Tactical (Specific App):",
+  topleft_desc: "Rapidly develop stand-alone solutions",
+  topleft_bullets: "• e.g., Shell's AI marketing dashboard in 3 days)",
+  
+  bottomleft_title: "CoE Deployment (Center of Excellence):",
+  bottomleft_desc: "Embed end-to-end AI teams, driving personalization",
+  bottomleft_bullets: "• e.g., PIMCO CoE increased advisor",
+  
+  topright_title: "Tactical (Specific App):",
+  topright_desc: "Rapidly develop stand-alone solutions",
+  topright_logo: "https://via.placeholder.com/150x50?text=Logo1",
+  
+  topfarright_title: "Seamless takeover of IT",
+  topfarright_desc: "support, engineering, operations, Gen AI tools",
+  topfarright_logo: "https://via.placeholder.com/150x50?text=Logo2",
+  
+  bottomright_title: "CoE Deployment (Center of Excellence):",
+  bottomright_desc: "Embed end-to-end AI teams, driving personalization",
+  bottomright_logo: "https://via.placeholder.com/150x50?text=Logo3",
+  
+  bottomfarright_title: "Personalization hub",
+  bottomfarright_desc: "combining data engineering, AI, and UX design",
+  bottomfarright_logo: "https://via.placeholder.com/150x50?text=Logo4",
+  
+  depth_label: "Depth of Integration",
+  breadth_label: "Breadth of Service",
+  high_top: "High",
+  low_bottom: "Low",
+  low_left: "Low",
+  high_right: "High",
+  
+  company_logo: "https://via.placeholder.com/100x30?text=Logo",
+  footer_text: "Confidential | Copyright 2023",
+  page_number: "1"
+};
+
+
+
+// ======== Render Function ========
+function renderPreview() {
+  const slideContainer = document.getElementById('slide');
+  slideContainer.innerHTML = '';
+  slideContainer.style.position = 'relative';
+  slideContainer.style.width = '960px';
+  slideContainer.style.height = '540px';
+  slideContainer.style.backgroundColor = `#${slideMaster.background.color}`;
+  slideContainer.style.overflow = 'hidden';
+  
+  // Render all objects from slideMaster
+  slideMaster.objects.forEach(obj => {
+    if (obj.placeholder) {
+      const options = obj.placeholder.options;
+      const value = placeholderValues[options.name] || '';
+      
+      // Convert inches to pixels (assuming 96dpi)
+      const x = options.x * 96;
+      const y = options.y * 96;
+      const width = options.w * 96;
+      const height = options.h * 96;
+      
+      const element = document.createElement('div');
+      element.style.position = 'absolute';
+      element.style.left = `${x}px`;
+      element.style.top = `${y}px`;
+      element.style.width = `${width}px`;
+      element.style.height = `${height}px`;
+      
+      // Handle different placeholder types
+      if (options.type === 'body') {
+        element.style.fontFamily = options.fontFace || 'Arial';
+        element.style.fontSize = `${options.fontSize}px`;
+        element.style.color = `#${options.color}`;
+        element.style.textAlign = options.align || 'left';
+        element.style.fontWeight = options.bold ? 'bold' : 'normal';
+        element.style.display = 'flex';
+        
+        // Handle vertical alignment
+        if (options.valign === 'middle') {
+          element.style.alignItems = 'center';
+        } else if (options.valign === 'bottom') {
+          element.style.alignItems = 'flex-end';
+        } else {
+          element.style.alignItems = 'flex-start';
+        }
+        
+        // Handle rotation if specified
+        if (options.rotate) {
+          element.style.transform = `rotate(${options.rotate}deg)`;
+          // For rotated elements, adjust transform origin
+          element.style.transformOrigin = 'center left';
+        }
+        
+        element.textContent = value;
+      } else if (options.type === 'pic') {
+        const img = document.createElement('img');
+        img.src = value;
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = 'contain';
+        element.appendChild(img);
+      } else if (options.type === 'html') {
+        element.style.fontFamily = options.fontFace || 'Arial';
+        element.style.fontSize = `${options.fontSize}px`;
+        element.style.color = `#${options.color}`;
+        element.style.textAlign = options.align || 'left';
+        element.style.fontWeight = options.bold ? 'bold' : 'normal';
+        element.innerHTML = value;
+      }
+      
+      slideContainer.appendChild(element);
+    } else if (obj.shape) {
+      const options = obj.shape.options;
+      
+      // Convert inches to pixels (assuming 96dpi)
+      const x = options.x * 96;
+      const y = options.y * 96;
+      const width = options.w * 96;
+      const height = options.h * 96;
+      
+      if (options.type === 'line') {
+        const line = document.createElement('div');
+        line.style.position = 'absolute';
+        line.style.left = `${x}px`;
+        line.style.top = `${y}px`;
+        
+        // Horizontal line
+        if (width > 0 && height === 0) {
+          line.style.width = `${width}px`;
+          line.style.height = '1px';
+          line.style.borderTop = `${options.lineWidth}px solid #${options.lineColor}`;
+        }
+        // Vertical line
+        else if (width === 0 && height > 0) {
+          line.style.width = '1px';
+          line.style.height = `${height}px`;
+          line.style.borderLeft = `${options.lineWidth}px solid #${options.lineColor}`;
+        }
+        
+        slideContainer.appendChild(line);
+      } else if (options.type === 'rect') {
+        const rect = document.createElement('div');
+        rect.style.position = 'absolute';
+        rect.style.left = `${x}px`;
+        rect.style.top = `${y}px`;
+        rect.style.width = `${width}px`;
+        rect.style.height = `${height}px`;
+        
+        if (options.fill) {
+          rect.style.backgroundColor = `#${options.fill}`;
+        }
+        
+        if (options.lineColor) {
+          rect.style.border = `${options.lineWidth}px solid #${options.lineColor}`;
+        }
+        
+        slideContainer.appendChild(rect);
+      }
+    }
+  });
+}
+
+// ======== PDF Download ========
+document.getElementById('pdfBtn').addEventListener('click', async () => {
+  const { jsPDF } = window.jspdf;
+  const canvas = await html2canvas(document.getElementById('slide'));
+  const imgData = canvas.toDataURL('image/png');
+  const pdf = new jsPDF({ orientation: 'landscape', unit: 'pt', format: [960, 540] });
+  pdf.addImage(imgData, 'PNG', 0, 0, 960, 540);
+  pdf.save('EngagementLayers.pdf');
+});
+
+renderPreview();
+</script>
+</body>
+</html>

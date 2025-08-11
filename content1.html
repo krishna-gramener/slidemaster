@@ -1,0 +1,128 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Partner of Choice - Slide Master with PDF Download</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 14px; }
+    #slide {
+      width: 960px;   /* 10in @ 96dpi */
+      height: 540px;  /* 5.625in @ 96dpi */
+      border: 1px solid #999;
+      background: white;
+      position: relative;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+<h3>Partner of Choice Slide - Preview</h3>
+<div id="slide"></div>
+<br>
+<button id="pdfBtn">Download as PDF</button>
+
+<script>
+// ======== Helpers ========
+const IN2PX = (inches) => Math.round(inches * 96);
+const PT2PX = (pts) => Math.round(pts * (96/72));
+const ensureHash = (c) => (c ? (c[0]==='#' ? c : '#'+c) : '#000');
+
+// ======== Slide Master Definition ========
+const slideMaster = {
+  title: "PartnerOfChoiceMaster",
+  background: { color: "FFFFFF" },
+  objects: [
+    { placeholder: { options: { name: "heading", type: "body", x: 0.5, y: 0.3, w: 9, h: 0.6, fontSize: 20, fontFace: "Calibri", bold: true, color: "000000", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "description", type: "body", x: 0.5, y: 1.0, w: 5, h: 1.0, fontSize: 14, fontFace: "Calibri", color: "000000", align: "left", valign: "top" } } },
+    { placeholder: { options: { name: "donut", type: "pic", x: 3.0, y: 2.0, w: 4, h: 4 } } },
+    { placeholder: { options: { name: "left_title", type: "body", x: 0.5, y: 2.5, w: 2.5, h: 0.4, fontSize: 14, fontFace: "Calibri", bold: true, color: "000000", align: "center", valign: "top" } } },
+    { placeholder: { options: { name: "left_text", type: "body", x: 0.5, y: 3.0, w: 2.5, h: 1.6, fontSize: 12, fontFace: "Calibri", color: "000000", align: "center", valign: "top" } } },
+    { placeholder: { options: { name: "righttop_title", type: "body", x: 7.5, y: 2.5, w: 2.5, h: 0.4, fontSize: 14, fontFace: "Calibri", bold: true, color: "000000", align: "center", valign: "top" } } },
+    { placeholder: { options: { name: "righttop_text", type: "body", x: 7.5, y: 3.0, w: 2.5, h: 1.6, fontSize: 12, fontFace: "Calibri", color: "000000", align: "center", valign: "top" } } },
+    { placeholder: { options: { name: "rightbottom_title", type: "body", x: 7.5, y: 4.9, w: 2.5, h: 0.4, fontSize: 14, fontFace: "Calibri", bold: true, color: "000000", align: "center", valign: "top" } } },
+    { placeholder: { options: { name: "rightbottom_text", type: "body", x: 7.5, y: 5.4, w: 2.5, h: 1.6, fontSize: 12, fontFace: "Calibri", color: "000000", align: "center", valign: "top" } } },
+    { placeholder: { options: { name: "footer_logo", type: "pic", x: 0.5, y: 6.8, w: 1.5, h: 0.5 } } },
+    { placeholder: { options: { name: "footer_text", type: "body", x: 2.0, y: 6.8, w: 7, h: 0.5, fontSize: 10, fontFace: "Calibri", color: "666666", align: "left", valign: "middle" } } }
+  ]
+};
+
+// ======== Dummy Values ========
+const placeholderValues = {
+  heading: "How are we positioning ACME as a Partner of Choice?",
+  description: "When speaking to clients about competition, we see that we are different in 3 ways.",
+  donut: "https://via.placeholder.com/400x400?text=Donut+Chart",
+  left_title: "72-Hour PoC",
+  left_text: "These are fully functional applications.\nThese provide tangible results.\nIt accelerates engagement and builds trust.",
+  righttop_title: "Full-Stack Delivery",
+  righttop_text: "Client pain points may begin in operations, data engineering, software development, or design.",
+  rightbottom_title: "100% Adoption",
+  rightbottom_text: "Software may not solve everything. But humans-in-the-loop & iterative releases take every solution to production.",
+  footer_logo: "https://via.placeholder.com/150x50?text=Logo",
+  footer_text: "© 2025 ACME. All rights reserved | www.acme.com"
+};
+
+// ======== Render Slide Preview ========
+function renderPreview() {
+  const container = document.getElementById('slide');
+  container.innerHTML = '';
+  container.style.backgroundColor = ensureHash(slideMaster.background.color);
+
+  slideMaster.objects.forEach(obj => {
+    const opt = obj.placeholder.options;
+    const val = placeholderValues[opt.name];
+    if (!val) return;
+
+    if (opt.type === 'pic') {
+      const img = document.createElement('img');
+      img.src = val;
+      img.style.position = 'absolute';
+      img.style.left = IN2PX(opt.x) + 'px';
+      img.style.top = IN2PX(opt.y) + 'px';
+      img.style.width = IN2PX(opt.w) + 'px';
+      img.style.height = IN2PX(opt.h) + 'px';
+      img.style.objectFit = 'contain';
+      container.appendChild(img);
+    }
+
+    if (opt.type === 'body') {
+      const div = document.createElement('div');
+      div.textContent = val;
+      div.style.position = 'absolute';
+      div.style.left = IN2PX(opt.x) + 'px';
+      div.style.top = IN2PX(opt.y) + 'px';
+      div.style.width = IN2PX(opt.w) + 'px';
+      div.style.height = IN2PX(opt.h) + 'px';
+      div.style.fontFamily = opt.fontFace || 'Arial';
+      div.style.fontSize = PT2PX(opt.fontSize || 14) + 'px';
+      div.style.fontWeight = opt.bold ? 'bold' : 'normal';
+      div.style.color = ensureHash(opt.color);
+      div.style.textAlign = opt.align || 'left';
+      div.style.display = 'flex';
+      div.style.flexDirection = 'column';
+      div.style.justifyContent =
+        opt.valign === 'middle' ? 'center' :
+        opt.valign === 'bottom' ? 'flex-end' : 'flex-start';
+      div.style.whiteSpace = 'pre-wrap';
+      container.appendChild(div);
+    }
+  });
+}
+
+// ======== PDF Download ========
+document.getElementById('pdfBtn').addEventListener('click', async () => {
+  const { jsPDF } = window.jspdf;
+  const canvas = await html2canvas(document.getElementById('slide'));
+  const imgData = canvas.toDataURL('image/png');
+  const pdf = new jsPDF({ orientation: 'landscape', unit: 'pt', format: [960, 540] });
+  pdf.addImage(imgData, 'PNG', 0, 0, 960, 540);
+  pdf.save('PartnerOfChoice.pdf');
+});
+
+renderPreview();
+</script>
+
+</body>
+</html>
